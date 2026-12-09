@@ -1,0 +1,26 @@
+# Binários
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+/dom-educ
+/dom
+
+# Dados locais (NÃO VAI SER VERSIONADO PARA O GIT)
+/data/dom
+/data/dom.db
+/data/dom.db-*
+/data/tmp/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# Sistema
+.DS_Store
+Thumbs.ds
+
+# Go
+/vendor/

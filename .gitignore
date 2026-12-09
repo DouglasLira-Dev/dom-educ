@@ -8,7 +8,7 @@
 /dom
 
 # Dados locais (NÃO VAI SER VERSIONADO PARA O GIT)
-/data/dom
+/data/DOM
 /data/dom.db
 /data/dom.db-*
 /data/tmp/

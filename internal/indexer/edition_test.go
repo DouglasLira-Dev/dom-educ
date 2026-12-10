@@ -5,10 +5,7 @@ import (
 	"time"
 )
 
-// Testes com dados REAIS do DOM do Recife.
-
 func TestExtrairEdicao_Cabecalho(t *testing.T) {
-	// Primeiras 5 linhas típicas de um .txt do DOM.
 	linhas := []string{
 		"RECIFE, TERÇA-FEIRA 08 DE DEZEMBRO DE 2026",
 		"ANO LV - Nº 143",
@@ -25,8 +22,23 @@ func TestExtrairEdicao_Cabecalho(t *testing.T) {
 	}
 }
 
+func TestExtrairEdicao_CabecalhoComEspacos(t *testing.T) {
+	// Formato de 2026: "ANO LV    -   Nº 141" (múltiplos espaços)
+	linhas := []string{
+		"RECIFE, QUINTA-FEIRA 03 DE DEZEMBRO DE 2026",
+		"ANO LV    -   Nº 141",
+		"PREFEITURA DO RECIFE",
+	}
+	edicao, pendente := ExtrairEdicao(linhas)
+	if edicao != 141 {
+		t.Errorf("edicao: obtido %d, esperado 141", edicao)
+	}
+	if pendente {
+		t.Errorf("pendente: obtido true, esperado false")
+	}
+}
+
 func TestExtrairEdicao_Rodape(t *testing.T) {
-	// Só rodapé, sem cabeçalho reconhecível.
 	linhas := []string{
 		"Conteúdo qualquer sem cabeçalho",
 		"",
@@ -42,7 +54,6 @@ func TestExtrairEdicao_Rodape(t *testing.T) {
 }
 
 func TestExtrairEdicao_Conflito(t *testing.T) {
-	// Cabeçalho diz 143, rodapé diz 144: cabeçalho vence.
 	linhas := []string{
 		"RECIFE",
 		"ANO LV - Nº 143",
@@ -77,17 +88,25 @@ func TestExtrairEdicao_Pendente(t *testing.T) {
 func TestExtrairDataDoNome(t *testing.T) {
 	casos := []struct {
 		nome         string
-		esperadoData string // YYYY-MM-DD
+		esperadoData string
 		esperadoEd   int
 		deveErr      bool
 	}{
+		// Com prefixo DOM_ (formato real)
+		{"DOM_2001-01-01.txt", "2001-01-01", 0, false},
+		{"DOM_2026-12-03.txt", "2026-12-03", 0, false},
+		{"DOM_2026-12-03_ed141.txt", "2026-12-03", 141, false},
+		{"data/DOM/2001/01_Janeiro/DOM_2001-01-01.txt", "2001-01-01", 0, false},
+
+		// Sem prefixo (compatibilidade)
 		{"2026-12-08.txt", "2026-12-08", 0, false},
 		{"2026-12-08_ed143.txt", "2026-12-08", 143, false},
-		{"data/DOM/2001/01/2001-01-15.txt", "2001-01-15", 0, false},
-		{"2026-13-01.txt", "", 0, true}, // mês inválido
-		{"2026-02-30.txt", "", 0, true}, // dia inválido
+
+		// Erros
+		{"DOM_2026-13-01.txt", "", 0, true},
+		{"DOM_2026-02-30.txt", "", 0, true},
 		{"arquivo_sem_data.txt", "", 0, true},
-		{"2026-12-08.pdf", "", 0, true}, // extensão errada
+		{"DOM_2026-12-08.pdf", "", 0, true},
 	}
 
 	for _, c := range casos {
@@ -116,9 +135,7 @@ func TestExtrairDataDoNome(t *testing.T) {
 }
 
 func TestExtrairDataDoNome_Componentes(t *testing.T) {
-	// Garante que o time.Time resultante tem os componentes corretos
-	// (não só o formato ISO).
-	data, _, err := ExtrairDataDoNome("2026-12-08.txt")
+	data, _, err := ExtrairDataDoNome("DOM_2026-12-08.txt")
 	if err != nil {
 		t.Fatalf("erro inesperado: %v", err)
 	}

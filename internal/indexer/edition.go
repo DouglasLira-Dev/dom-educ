@@ -19,9 +19,9 @@ var (
 	// Rodapé: "Edição nº 143 - 08.12.2026"
 	reEdicaoRodape = regexp.MustCompile(`(?i)Edi[çc][ãa]o\s*n[º°o]\s*(\d+)`)
 
-	// Nome do arquivo: "YYYY-MM-DD.txt" ou "YYYY-MM-DD_edNNN.txt"
-	// Captura (data, edicao-do-nome-opcional, extensao)
-	reNomeArquivo = regexp.MustCompile(`^(\d{4})-(\d{2})-(\d{2})(?:_ed(\d+))?\.txt$`)
+	// Aceita "DOM_YYYY-MM-DD.txt" e "YYYY-MM-DD.txt", com edNNN opcional.
+	// O (?:DOM_)? é grupo não-capturante — não interfere nos índices m[1..4].
+	reNomeArquivo = regexp.MustCompile(`^(?:DOM_)?(\d{4})-(\d{2})-(\d{2})(?:_ed(\d+))?\.txt$`)
 )
 
 // ExtrairEdicao procura o número da edição nas primeiras linhas do
